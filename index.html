@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Эконометрическая модель зависимости расхода электроэнергии от температуры воздуха: данные 2019–2025, сравнение пяти моделей, имитационная модель и прогноз на 2028–2030 годы.">
+  <title>Электропотребление и температура воздуха — эконометрический проект</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header" id="siteHeader">
+  <div class="container nav-wrap">
+    <a class="brand" href="#top" aria-label="В начало">
+      <span class="brand-mark">Э</span>
+      <span class="brand-text">Электропотребление<small>и температура воздуха</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
+      <a href="#about">О проекте</a>
+      <a href="#data">Данные</a>
+      <a href="#models">Модели</a>
+      <a href="#comparison">Сравнение</a>
+      <a href="#best">M5</a>
+      <a href="#simulation">Имитация</a>
+      <a href="#forecast">Прогноз</a>
+      <a href="#sources">Источники</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Проект по дисциплине «Математические методы анализа данных»</span>
+        <h1>Эконометрическая модель зависимости расхода электроэнергии от температуры воздуха</h1>
+        <p class="lead">Пять моделей, честная проверка на 2025 году, лучшая градусо-суточная модель M5, имитационная модель на 300 сценариев и прогноз на 2028–2030 годы. Все расчёты воспроизведены в Excel, Python и на этом сайте.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#forecast">Перейти к прогнозу</a>
+          <a class="btn ghost" href="#comparison">Сравнить модели</a>
+        </div>
+        <div class="authors">
+          <span>Выполнил: <strong>Хилов Д. А.</strong></span>
+          <span>Группа: <strong>241–327</strong></span>
+          <span>Проверила: <strong>Бритвина В. В.</strong></span>
+          <span>Москва, 2026</span>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="Ключевые показатели">
+        <div class="hero-card-top">
+          <span class="dot"></span>
+          <span>Ключевые результаты</span>
+        </div>
+        <div class="mini-kpis">
+          <div class="mini-kpi"><strong>84</strong><span>месяца наблюдений<br>2019–2025</span></div>
+          <div class="mini-kpi"><strong id="heroR2">0,9679</strong><span>коэффициент<br>детерминации R²</span></div>
+          <div class="mini-kpi"><strong id="heroMape">1,57 %</strong><span>MAPE на полной<br>выборке</span></div>
+          <div class="mini-kpi accent"><strong id="heroFc">1 275,2</strong><span>прогноз на 2030 г.,<br>ТВт·ч</span></div>
+        </div>
+        <p class="hero-note">Лучшая модель M5: E = β₀ + β₁·HDD + β₂·CDD + β₃·t + β₄·D. 90%-й интервал на 2030 год: 1 258,8–1 294,1 ТВт·ч.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">01 · Постановка задачи</span>
+        <h2>Актуальность, цель и задачи</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Почему это важно</h3>
+          <p>Расход электроэнергии зависит от погоды: зимой растёт нагрузка на отопление и освещение, летом — на кондиционирование. Прогноз нужен для топливных балансов, ремонтов, резервов мощности и развития сетей.</p>
+        </article>
+        <article class="card">
+          <h3>Цель проекта</h3>
+          <p>Построить и исследовать эконометрическую модель зависимости расхода электроэнергии от температуры воздуха, выбрать лучшую модель по совокупности ошибок и построить прогноз на 2028–2030 годы.</p>
+        </article>
+        <article class="card">
+          <h3>Ключевая идея</h3>
+          <p>Температурное влияние нелинейно: его удобно описывать градусо-сутками отопления (HDD) и охлаждения (CDD), а долгосрочный рост и календарь учитывать через тренд t и число дней в месяце D.</p>
+        </article>
+      </div>
+      <div class="card tasks-card">
+        <h3>Задачи исследования</h3>
+        <ol class="tasks-list">
+          <li>Проанализировать литературу и подходы к моделированию зависимости электропотребления от температуры.</li>
+          <li>Сформировать выборку (84 месяца, 2019–2025) и выполнить описательный и корреляционный анализ.</li>
+          <li>Разработать 5 моделей: линейную, квадратичную, градусо-суточную, а также модели с трендом и длиной месяца.</li>
+          <li>Составить сводную таблицу ошибок, проверить модели на 2025 году и определить лучшую.</li>
+          <li>Оценить лучшую модель на полной выборке, выполнить имитационное моделирование и построить прогноз на 2028–2030 годы.</li>
+          <li>Объяснить результаты, ограничения и практическую значимость; реализовать расчёты в Excel, Python и на сайте.</li>
+        </ol>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-card"><span class="kpi-label">Период</span><strong>2019–2025</strong><small>84 месячных наблюдения</small></div>
+        <div class="kpi-card"><span class="kpi-label">Температура</span><strong>8 городов</strong><small>среднемесячное значение по ERA5</small></div>
+        <div class="kpi-card"><span class="kpi-label">Лучшая модель</span><strong>M5</strong><small>HDD, CDD, тренд, длина месяца</small></div>
+        <div class="kpi-card accent"><span class="kpi-label">Прогноз 2030</span><strong id="kpiFc">1 275,2 ТВт·ч</strong><small>+10,9 % к факту 2025 года</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section id="data" class="section alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">02 · Исходные данные</span>
+        <h2>Электропотребление и температура: 84 месяца</h2>
+        <p>Расход электроэнергии — месячный спрос по Российской Федерации (Ember Monthly Electricity Data). Температура — среднее арифметическое по 8 городам, рассчитанное по ежедневным данным ERA5 / Open-Meteo.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3 id="dataChartTitle">Динамика E и T, 2019–2025</h3>
+            <div class="segmented" id="dataTabs">
+              <button class="active" data-tab="dynamics">Динамика</button>
+              <button data-tab="scatter">Рассеяние</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartData" aria-label="График динамики электропотребления и температуры"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Переменные и формулы</h3>
+          <div class="formula-box">
+            <div><span>HDD</span> = max(0; 18 − T) · D</div>
+            <div><span>CDD</span> = max(0; T − 20) · D</div>
+          </div>
+          <ul class="check-list compact">
+            <li><strong>E</strong> — расход электроэнергии, ТВт·ч (зависимая переменная).</li>
+            <li><strong>T</strong> — среднемесячная температура, °C (среднее по 8 городам).</li>
+            <li><strong>HDD</strong> — градусо-сутки отопления, °C·сут.</li>
+            <li><strong>CDD</strong> — градусо-сутки охлаждения, °C·сут.</li>
+            <li><strong>t</strong> — номер месяца (1…84), <strong>D</strong> — число дней в месяце.</li>
+          </ul>
+          <p class="hint">Города: Москва, Санкт-Петербург, Ростов-на-Дону, Пятигорск, Нижний Новгород, Екатеринбург, Новосибирск, Хабаровск. Дата обращения к данным: 15.12.2026.</p>
+        </div>
+      </div>
+      <div class="grid-3 stats-strip" id="descGrid"></div>
+      <div class="card table-card">
+        <div class="table-toolbar">
+          <div><h3>Месячные исходные данные</h3><p class="hint">Наведите на строку, чтобы увидеть все значения. Поиск и фильтр по году работают без перезагрузки страницы.</p></div>
+          <div class="toolbar-controls">
+            <input type="search" id="dataSearch" placeholder="Поиск: 2024 или дек" aria-label="Поиск по данным">
+            <select id="yearFilter" aria-label="Фильтр по году"><option value="all">Все годы</option></select>
+          </div>
+        </div>
+        <div class="table-scroll tall"><table class="data-table" id="dataTable"></table></div>
+        <p class="hint" id="dataTableHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODELS -->
+  <section id="models" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">03 · Математическая модель</span>
+        <h2>Пять моделей-кандидатов</h2>
+        <p>Модели оцениваются методом наименьших квадратов. Обучение — 2019–2024 (72 месяца), проверка — 2025 год (12 месяцев). После выбора лучшая модель переоценивается на полной выборке 2019–2025 (84 месяца).</p>
+      </div>
+      <div class="models-grid" id="modelsGrid"></div>
+      <div class="split-banner">
+        <div><strong>72 месяца</strong><span>обучение, 2019–2024</span></div>
+        <div class="arrow">→</div>
+        <div><strong>12 месяцев</strong><span>тест, 2025 год</span></div>
+        <div class="arrow">→</div>
+        <div><strong>84 месяца</strong><span>полная выборка, 2019–2025</span></div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h3>R² и скорр. R²</h3><p>Доля объяснённой дисперсии. Скорректированный R² штрафует за лишние параметры и позволяет сравнивать модели разной сложности.</p></div>
+        <div class="card"><h3>RMSE, MAE, MAPE</h3><p>Абсолютные ошибки в ТВт·ч и относительная ошибка в процентах. Чем меньше — тем точнее модель.</p></div>
+        <div class="card"><h3>AIC и BIC</h3><p>Информационные критерии: баланс качества подгонки и числа параметров. Меньшие значения соответствуют лучшей модели.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section id="comparison" class="section alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">04 · Сравнение и выбор</span>
+        <h2>Сводная таблица ошибок моделей</h2>
+        <p>Сравнение на обучающей выборке 2019–2024 и тестовой выборке 2025 года. Лучшая модель выделена цветом.</p>
+      </div>
+      <div class="grid-2 comparison-grid">
+        <div class="card table-card">
+          <h3>Ошибки и информационные критерии</h3>
+          <div class="table-scroll"><table class="data-table comparison-table" id="comparisonTable"></table></div>
+          <p class="hint">AIC = n·ln(RSS/n) + 2k; BIC = n·ln(RSS/n) + k·ln n. Полужирным выделена лучшая модель M5.</p>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Сравнение моделей</h3>
+            <div class="segmented" id="metricToggle">
+              <button class="active" data-metric="rmse_test">RMSE тест</button>
+              <button data-metric="mape_test">MAPE тест</button>
+              <button data-metric="aic">AIC</button>
+              <button data-metric="r2">R²</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartComparison" aria-label="Сравнение моделей по ошибкам"></canvas></div>
+        </div>
+      </div>
+      <div class="callout success">
+        <div class="callout-icon">✓</div>
+        <div>
+          <h3>Лучшая модель — M5</h3>
+          <p>Градусо-суточная модель с трендом и длиной месяца: минимальные RMSE (1,829 ТВт·ч на обучении и 2,204 ТВт·ч на тесте), MAE (1,936), MAPE (2,12 % на тесте), AIC (96,9) и BIC (108,3); R² = 0,9677 на обучении и 0,9679 на полной выборке. Модель M2 на тесте хуже M1 — наглядный пример переобучения.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEST MODEL -->
+  <section id="best" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">05 · Лучшая модель</span>
+        <h2>Модель M5 на полной выборке (n = 84)</h2>
+        <p>E = β₀ + β₁·HDD + β₂·CDD + β₃·t + β₄·D + ε. Все коэффициенты, кроме свободного члена, статистически значимы и имеют ожидаемые знаки.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card table-card">
+          <h3>Коэффициенты и значимость</h3>
+          <div class="table-scroll"><table class="data-table" id="coefTable"></table></div>
+          <p class="hint">VIF = 1,01–1,19 — мультиколлинеарность отсутствует. HAC-ошибки Ньюи–Уэста подтверждают значимость HDD, CDD, t и D.</p>
+        </div>
+        <div class="card">
+          <h3>Диагностика качества</h3>
+          <div class="diag-grid" id="diagGrid"></div>
+          <p class="hint">DW = 0,835 и ρ₁ = 0,582 указывают на положительную автокорреляцию остатков; JB p = 0,0072 — на отклонение от нормальности; BP p = 0,225 — гетероскедастичность не выявлена. Это учтено с помощью HAC-ошибок и AR(1) в имитационной модели.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card chart-card">
+          <h3>Фактические и расчётные значения</h3>
+          <div class="chart-wrap"><canvas id="chartFit" aria-label="Фактические и расчётные значения"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Остатки модели по месяцам</h3>
+          <div class="chart-wrap"><canvas id="chartResiduals" aria-label="Остатки модели"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="impact-card"><span class="impact-value">+3,29</span><span class="impact-unit">ТВт·ч/мес.</span><span class="impact-text">при росте HDD на 100 °C·сут.</span></div>
+        <div class="impact-card"><span class="impact-value">+3,82</span><span class="impact-unit">ТВт·ч/мес.</span><span class="impact-text">при росте CDD на 100 °C·сут.</span></div>
+        <div class="impact-card"><span class="impact-value">+0,134</span><span class="impact-unit">ТВт·ч/мес.</span><span class="impact-text">тренд (≈ +19,3 ТВт·ч в год)</span></div>
+        <div class="impact-card"><span class="impact-value">+2,5</span><span class="impact-unit">ТВт·ч</span><span class="impact-text">за каждый дополнительный день месяца</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIMULATION -->
+  <section id="simulation" class="section alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">06 · Имитационная модель</span>
+        <h2>300 сценариев: температура и ошибка модели</h2>
+        <p>Метод Монте-Карло позволяет оценить неопределённость прогноза, связанную со случайной изменчивостью температуры и случайной ошибкой регрессии.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Как устроена имитация</h3>
+          <ul class="check-list compact">
+            <li><strong>Температура:</strong> T<sub>sim</sub> = T<sub>norm</sub> + σ<sub>T</sub>·z<sub>T</sub>, где T<sub>norm</sub> и σ<sub>T</sub> — климатические нормы 1991–2020 и межгодовая изменчивость по месяцам.</li>
+            <li><strong>Ошибка модели:</strong> AR(1): ε<sub>t</sub> = ρ·ε<sub>t−1</sub> + σ<sub>u</sub>·z<sub>t</sub>, где ρ = 0,582, s = 1,876 ТВт·ч, σ<sub>u</sub> = 1,525 ТВт·ч.</li>
+            <li><strong>Воспроизводимость:</strong> детерминированные квазислучайные вероятности u<sub>T</sub>(i,j) и u<sub>E</sub>(i,j) — результаты совпадают в Excel, Python и на сайте.</li>
+            <li><strong>Итог:</strong> для каждого из 300 сценариев суммируются 12 месяцев; находятся среднее, медиана, стандартное отклонение и перцентили P05–P95.</li>
+          </ul>
+        </div>
+        <div class="card table-card">
+          <h3>Статистики имитационной модели, ТВт·ч</h3>
+          <div class="table-scroll"><table class="data-table" id="simTable"></table></div>
+          <p class="hint">Среднее немного выше точечного прогноза (на 1,0–1,2 ТВт·ч) из-за нелинейности модели, прежде всего положительной кривизны зависимости от CDD.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card chart-card">
+          <h3>Распределение годового расхода в 2030 году</h3>
+          <div class="chart-wrap"><canvas id="chartHist" aria-label="Гистограмма распределения расхода в 2030 году"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Что показывают результаты</h3>
+          <div class="stat-highlight">
+            <div><strong>1 258,8–1 294,1</strong><span>90%-й интервал 2030 г., ТВт·ч</span></div>
+            <div><strong>100 %</strong><span>сценариев выше уровня 2025 г.</span></div>
+            <div><strong>52–54 %</strong><span>сценариев выше детерминированного прогноза</span></div>
+          </div>
+          <p>Распределение близко к симметричному, с небольшим правым хвостом, связанным с холодными сценариями. Стандартное отклонение годовой суммы составляет 12,15; 10,64 и 10,40 ТВт·ч для 2028, 2029 и 2030 годов соответственно.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORECAST + INTERACTIVE -->
+  <section id="forecast" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">07 · Прогноз и интерактивная модель</span>
+        <h2>Прогноз на 2028–2030 годы</h2>
+        <p>Базовый сценарий основан на климатических нормах 1991–2020 гг. и полной модели M5. Меняйте параметры слева — прогноз, интервалы и график пересчитываются в браузере. Исходные значения совпадают с Excel и Word.</p>
+      </div>
+      <div class="interactive-grid">
+        <aside class="card controls-card" aria-label="Параметры модели">
+          <div class="controls-head">
+            <h3>Параметры модели</h3>
+            <button class="btn small ghost" id="resetParams" type="button">Сбросить</button>
+          </div>
+          <p class="hint">Коэффициенты полной модели M5 и параметры случайной ошибки. ΔT — сдвиг температуры относительно климатической нормы для всех месяцев 2028–2030 гг.</p>
+          <div id="paramControls" class="param-controls"></div>
+          <div class="scenario-presets">
+            <button class="chip" type="button" data-dt="-1">Холодный (−1 °C)</button>
+            <button class="chip" type="button" data-dt="0">Базовый (0 °C)</button>
+            <button class="chip" type="button" data-dt="1">Тёплый (+1 °C)</button>
+          </div>
+          <div class="changed-badge" id="changedBadge" hidden>Параметры изменены относительно базовых</div>
+        </aside>
+        <div class="forecast-main">
+          <div class="card chart-card">
+            <div class="card-head">
+              <h3>Месячный прогноз с 90%-м интервалом</h3>
+              <span class="pill" id="scenarioLabel">Базовый сценарий</span>
+            </div>
+            <div class="chart-wrap tall"><canvas id="chartForecast" aria-label="Месячный прогноз на 2028–2030 годы"></canvas></div>
+            <div class="chart-legend-custom">
+              <span><i class="swatch blue"></i>факт 2022–2025</span>
+              <span><i class="swatch orange"></i>прогноз M5</span>
+              <span><i class="swatch band"></i>90%-й интервал имитации (P05–P95)</span>
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="card-head">
+              <h3>Годовой прогноз</h3>
+              <span class="pill muted" id="deltaBadge">как в отчёте</span>
+            </div>
+            <div class="table-scroll"><table class="data-table" id="forecastTable"></table></div>
+            <p class="hint">Факт 2025 г. — 1 149,47 ТВт·ч. 90%-й интервал — перцентили P05–P95 имитационной модели (300 сценариев, ошибки AR(1)).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card table-card">
+          <h3>Сценарии относительно базового (из Word и Excel)</h3>
+          <div class="table-scroll"><table class="data-table" id="scenarioTable"></table></div>
+          <p class="hint">Отклонение температуры на +1 °C снижает годовой прогноз примерно на 8,1 ТВт·ч, на −1 °C — повышает примерно на 10,0 ТВт·ч.</p>
+        </div>
+        <div class="card">
+          <h3>Объяснение результатов</h3>
+          <ul class="check-list compact">
+            <li><strong>Почему 2028 год выше 2025-го на 7,9 %?</strong> Из +90,5 ТВт·ч: +57,9 — тренд за 3 года; +20,4 — более холодная климатическая норма 2028 г. и високосный день; +12,3 — 2025 год был тёплым и оказался ниже уровня модели.</li>
+            <li><strong>Рост после 2028 года</strong> замедляется до 1,3–1,5 % в год: 1 255,9 ТВт·ч в 2029 г. и 1 275,2 ТВт·ч в 2030 г.</li>
+            <li><strong>Сезонность:</strong> пик в январе (122,5 ТВт·ч в 2030 г.), минимум в июне (89,3 ТВт·ч в 2028 г.), внутригодовая амплитуда около 33 ТВт·ч.</li>
+            <li><strong>Чувствительность:</strong> ±1 °C среднегодовой температуры даёт около ±10 ТВт·ч в год.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Ограничения прогноза</h3>
+          <ul class="cross-list compact">
+            <li>Месячные агрегаты; Demand по методологии Ember может отличаться от оперативных данных; температура — невзвешенное среднее по 8 городам.</li>
+            <li>Не учтены влажность, ветер, солнечная радиация, рабочие и праздничные дни, особенности отдельных энергосистем.</li>
+            <li>Предполагается неизменная структура экономики и линейный тренд до 2030 г.; не учтены тарифы, энергоэффективность, электромобили, дата-центры и кризисы.</li>
+            <li>Автокорреляция (DW = 0,835) и ненормальность остатков (JB p = 0,007); частично учтено HAC и AR(1) в имитации.</li>
+            <li>Климатические нормы 1991–2020 не отражают тренд изменения климата и экстремальные события; горизонт 3–5 лет от конца выборки.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Практическая значимость</h3>
+          <ul class="check-list compact">
+            <li><strong>Энергосистемы:</strong> планирование топливных закупок, ремонтов, резервов мощности и водно-энергетических режимов; сценарии холодной и тёплой зимы.</li>
+            <li><strong>Регулирование и аналитика:</strong> среднесрочное индикативное планирование, оценка мер энергоэффективности и электрификации.</li>
+            <li><strong>Сети и инвестиции:</strong> оценка перспективной нагрузки на сетевую инфраструктуру.</li>
+            <li><strong>Образование и воспроизводимость:</strong> полный цикл эконометрического исследования; Excel с формулами, Python и интерактивный сайт.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-toolbar">
+          <div><h3>Месячный прогноз на 36 месяцев</h3><p class="hint">Базовый сценарий (климатические нормы 1991–2020 гг.).</p></div>
+          <button class="btn small ghost" id="toggleMonthly" type="button">Показать таблицу</button>
+        </div>
+        <div id="monthlyTableWrap" class="table-scroll tall" hidden><table class="data-table" id="monthlyForecastTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section id="sources" class="section alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">08 · Источники</span>
+        <h2>Литература и источники данных</h2>
+        <p>20 научных источников (российские и зарубежные учебники, монографии и статьи) и 4 источника статистических данных с точными ссылками.</p>
+      </div>
+      <div class="grid-2 sources-grid">
+        <div class="card">
+          <h3>Научная литература</h3>
+          <ol id="litList" class="ref-list"></ol>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Источники статистических данных</h3>
+            <ol id="sourceList" class="ref-list source-list"></ol>
+          </div>
+          <div class="card">
+            <h3>Программная реализация</h3>
+            <ul class="check-list compact">
+              <li><strong>Excel:</strong> книга с исходными данными, формулами, таблицами и диаграммами (листы «Исходные данные», «Описательная статистика», «Математическая модель», «Имитационная модель», «Сравнение моделей», «Прогноз», «Климат и источники»).</li>
+              <li><strong>Python:</strong> независимый скрипт расчётов, полностью совпадающий с Excel и отчётом.</li>
+              <li><strong>Сайт:</strong> этот статический сайт на HTML, CSS и JavaScript; подходит для размещения на GitHub Pages без сервера.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-wrap">
+    <div>
+      <strong>Эконометрическая модель зависимости расхода электроэнергии от температуры воздуха</strong>
+      <p>Проект по дисциплине «Математические методы анализа данных» · Хилов Д. А., группа 241–327 · Москва, 2026</p>
+    </div>
+    <a href="#top" class="back-top">Наверх ↑</a>
+  </div>
+</footer>
+
+<script src="assets/chart.umd.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
