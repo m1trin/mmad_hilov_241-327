@@ -323,3 +323,11 @@ input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; h
 #simTable th:first-child, #simTable td:first-child { white-space: normal; min-width: 145px; text-align: left; }
 #simTable th:not(:first-child), #simTable td:not(:first-child) { min-width: 58px; }
 #coefTable th, #coefTable td { padding: 0.48rem 0.45rem; }
+
+/* дополнения для обновлённой структуры проекта */
+section[id] { scroll-margin-top: 84px; }
+#corrTable, #pairTable, #rfTable, #impTable, #stabilityTable, #targetTable { min-width: 0; }
+#corrTable th, #corrTable td, #pairTable th, #pairTable td, #rfTable th, #rfTable td, #impTable th, #impTable td, #stabilityTable th, #stabilityTable td, #targetTable th, #targetTable td { padding: 0.45rem 0.4rem; font-size: 0.8rem; }
+#pairTable th:first-child, #pairTable td:first-child { white-space: normal; min-width: 150px; }
+#corrTable th, #corrTable td { text-align: center; }
+#corrTable th:first-child, #corrTable td:first-child { text-align: left; }
